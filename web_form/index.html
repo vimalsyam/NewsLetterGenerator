@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learning Context — Daily Digest</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, Helvetica, sans-serif; background: #f5f5f5; color: #1a1a2e; }
+  .container { max-width: 640px; margin: 40px auto; padding: 0 16px 60px; }
+  header { background: #1a1a2e; color: white; padding: 24px 32px; border-radius: 8px; margin-bottom: 24px; }
+  header p { color: #a78bfa; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+  header h1 { font-size: 22px; }
+  .card { background: white; border-radius: 8px; padding: 28px 32px; margin-bottom: 16px; border: 1px solid #e5e7eb; }
+  .card h2 { font-size: 13px; font-weight: bold; color: #7c3aed; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px; }
+  label { display: block; font-size: 13px; font-weight: bold; color: #374151; margin-bottom: 6px; }
+  label span { font-weight: normal; color: #9ca3af; font-size: 12px; }
+  textarea, input[type=text], select {
+    width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px;
+    font-size: 14px; font-family: inherit; color: #1a1a2e; background: #fafafa;
+    transition: border-color 0.15s;
+  }
+  textarea:focus, input[type=text]:focus, select:focus {
+    outline: none; border-color: #7c3aed; background: #fff;
+  }
+  textarea { resize: vertical; min-height: 80px; }
+  .field { margin-bottom: 20px; }
+  .field:last-child { margin-bottom: 0; }
+  .skill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .skill-item label { font-weight: normal; }
+  button[type=submit] {
+    width: 100%; padding: 14px; background: #7c3aed; color: white; border: none;
+    border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer;
+    margin-top: 8px; transition: background 0.15s;
+  }
+  button[type=submit]:hover { background: #6d28d9; }
+  button[type=submit]:disabled { background: #c4b5fd; cursor: not-allowed; }
+  #status { text-align: center; padding: 12px; border-radius: 6px; font-size: 14px; margin-top: 12px; display: none; }
+  #status.success { background: #dcfce7; color: #16a34a; display: block; }
+  #status.error { background: #fee2e2; color: #dc2626; display: block; }
+  .loading-badge { background: #ede9fe; color: #7c3aed; font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-left: 8px; display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <p>Daily Learning Digest</p>
+    <h1>Update Your Learning Context</h1>
+  </header>
+
+  <form id="contextForm">
+
+    <div class="card">
+      <h2>Goals &amp; Focus</h2>
+      <div class="field">
+        <label for="learning_goals">Learning Goals <span>— What are you trying to learn or build right now?</span></label>
+        <textarea id="learning_goals" name="learning_goals" rows="3" placeholder="e.g. Build a research agent with web search and citation using Claude + MCP..."></textarea>
+      </div>
+      <div class="field">
+        <label for="project_context">Project Context <span>— What are you currently building? Any deadlines?</span></label>
+        <textarea id="project_context" name="project_context" rows="3" placeholder="e.g. Shipping research agent MVP by March 15. Need to integrate web search API..."></textarea>
+      </div>
+      <div class="field">
+        <label for="time_availability">Time Availability <span>— How much time can you spend on learning per day?</span></label>
+        <input type="text" id="time_availability" name="time_availability" placeholder="e.g. 30 minutes/day">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Digest Format &amp; Style</h2>
+      <div class="field">
+        <label for="digest_format">Digest Format</label>
+        <select id="digest_format" name="digest_format">
+          <option value="top3">Top 3 Must-Reads (recommended)</option>
+          <option value="by_source">Grouped by Source (Twitter / YouTube)</option>
+          <option value="by_topic">Themed by Topic</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Learning Methodology</h2>
+      <div class="field">
+        <label for="learning_style">Learning Style</label>
+        <select id="learning_style" name="learning_style">
+          <option value="build_first">Build First — learn by doing, code examples preferred</option>
+          <option value="theory_first">Theory First — understand principles before building</option>
+          <option value="video_learner">Video Learner — walkthroughs and tutorials preferred</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="depth_preference">Depth Preference</label>
+        <select id="depth_preference" name="depth_preference">
+          <option value="mixed_with_flags">Mixed — flag deep-dives separately</option>
+          <option value="quick_wins">Quick Wins — short, actionable content</option>
+          <option value="deep_dives">Deep Dives — comprehensive explanations</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Skill Levels <span style="font-weight:normal;color:#9ca3af;text-transform:none;font-size:12px;letter-spacing:0">— Helps filter too-basic or too-advanced content</span></h2>
+      <div class="skill-grid" id="skillGrid">
+        <!-- Default skills rendered here; JS adds more rows dynamically -->
+        <div class="skill-item field">
+          <label for="skill_MCP">MCP</label>
+          <select id="skill_MCP" data-skill="MCP">
+            <option value="">— skip —</option>
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </div>
+        <div class="skill-item field">
+          <label for="skill_RAG">RAG</label>
+          <select id="skill_RAG" data-skill="RAG">
+            <option value="">— skip —</option>
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </div>
+        <div class="skill-item field">
+          <label for="skill_Multi-Agent Systems">Multi-Agent Systems</label>
+          <select id="skill_Multi-Agent Systems" data-skill="Multi-Agent Systems">
+            <option value="">— skip —</option>
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </div>
+        <div class="skill-item field">
+          <label for="skill_Production Deployment">Production Deployment</label>
+          <select id="skill_Production Deployment" data-skill="Production Deployment">
+            <option value="">— skip —</option>
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" id="submitBtn">Save Learning Context</button>
+    <div id="status"></div>
+
+  </form>
+</div>
+
+<script src="submit.js"></script>
+</body>
+</html>

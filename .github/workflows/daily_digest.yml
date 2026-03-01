@@ -1,0 +1,39 @@
+name: Daily Learning Digest
+
+on:
+  schedule:
+    - cron: '0 6 * * *'   # 6:00 AM UTC daily
+  workflow_dispatch:        # Manual trigger for testing
+
+jobs:
+  run-digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run digest pipeline
+        env:
+          APIFY_API_TOKEN:       ${{ secrets.APIFY_API_TOKEN }}
+          TWITTER_LIST_URL:      ${{ secrets.TWITTER_LIST_URL }}
+          YOUTUBE_API_KEY:       ${{ secrets.YOUTUBE_API_KEY }}
+          YOUTUBE_CHANNEL_IDS:   ${{ secrets.YOUTUBE_CHANNEL_IDS }}
+          OPENAI_API_KEY:        ${{ secrets.OPENAI_API_KEY }}
+          RESEND_API_KEY:        ${{ secrets.RESEND_API_KEY }}
+          SENDER_EMAIL:          ${{ secrets.SENDER_EMAIL }}
+          RECIPIENT_EMAIL:       ${{ secrets.RECIPIENT_EMAIL }}
+          SUPABASE_URL:          ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY:  ${{ secrets.SUPABASE_SERVICE_KEY }}
+          FEEDBACK_BASE_URL:     ${{ secrets.FEEDBACK_BASE_URL }}
+        run: python pipeline.py
